@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Gold Price Predictor</title>
+  <meta charset="utf-8">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; background: #f5f7fa; color: #333; text-align: center; margin: 0; padding: 40px; }
+    h1 { color: #d4af37; margin-bottom: 30px; }
+    form { margin-bottom: 30px; }
+    input, button {
+      padding: 10px 15px;
+      font-size: 16px;
+      margin: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      background: #d4af37;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: #b8962b; }
+    table {
+      margin: 20px auto;
+      border-collapse: collapse;
+      width: 80%;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    th, td { padding: 12px; border-bottom: 1px solid #eee; }
+    th { background: #f3e5ab; color: #333; }
+    tr:last-child td { border-bottom: none; }
+    canvas { max-width: 900px; margin: 40px auto; display: block; }
+  </style>
+</head>
+<body>
+  <h1>Gold Price Predictor</h1>
+  <form method="post">
+    <label>Select Date:</label>
+    <input type="date" name="date" required>
+    <button type="submit">Predict</button>
+  </form>
+
+  {% if result %}
+  <h2>Prediction for {{ result.date }}</h2>
+  <table>
+    <tr><th>Type</th><th>Price (per gram)</th><th>Price (per vori)</th></tr>
+    <tr><td>18K</td><td>{{ result.k18_g }}</td><td>{{ result.k18_v }}</td></tr>
+    <tr><td>21K</td><td>{{ result.k21_g }}</td><td>{{ result.k21_v }}</td></tr>
+    <tr><td>22K</td><td>{{ result.k22_g }}</td><td>{{ result.k22_v }}</td></tr>
+    <tr><td>Traditional</td><td>{{ result.trad_g }}</td><td>{{ result.trad_v }}</td></tr>
+  </table>
+  {% endif %}
+
+  
+
+  <script>
+    const chartData = JSON.parse('{{ chart_data | safe }}');
+
+    const ctx = document.getElementById('goldChart');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartData.dates,
+        datasets: [
+          { label: '18K', data: chartData.k18, borderColor: '#d4af37', fill: false, tension: 0.2 },
+          { label: '21K', data: chartData.k21, borderColor: '#b8860b', fill: false, tension: 0.2 },
+          { label: '22K', data: chartData.k22, borderColor: '#FFD700', fill: false, tension: 0.2 },
+          { label: 'Traditional', data: chartData.traditional, borderColor: '#DAA520', fill: false, tension: 0.2 }
+        ]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          x: { title: { display: true, text: 'Date' } },
+          y: { title: { display: true, text: 'Price per gram (৳)' }, beginAtZero: false }
+        },
+        plugins: {
+          legend: { position: 'top' },
+          title: { display: true, text: 'Gold Price History (per gram)' }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
